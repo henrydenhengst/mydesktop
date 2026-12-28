@@ -33,7 +33,8 @@ en stop bij een foutmelding.
 
 ### 4.1 Grafische sessie stoppen
 ```bash
-sudo systemctl stop sddm
+sudo systemctl stop sddm # of
+sudo systemctl stop display-manager
 ```
 
 ### 4.2 HDD versleutelen en formatteren
