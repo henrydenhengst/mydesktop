@@ -1,68 +1,88 @@
-# Omarchy installeren met versleutelde SSD en data-HDD
+# Omarchy installeren: systeem op SSD, /home op HDD
 
-> **Let op:** maak eerst een back-up van alle belangrijke data.
-> De SSD wordt tijdens de installatie volledig gewist.
+## Uitgangspunten
+- SSD: systeem, versleuteld (LUKS)
+- HDD: `/home`, ext4, **niet versleuteld**
+- Voorbeelden: SSD = `/dev/sda`, HDD = `/dev/sdb` (altijd controleren)
+- Een NVMe-schijf heet `/dev/nvme0n1`
 
-## 1. Installatiemedium maken
+> **Waarschuwing:** beide schijven worden gewist. Maak eerst een back-up.
 
-Zet de gewone Omarchy-ISO op een USB-stick met **balenaEtcher** of **caligula**.
+## 1. Voorbereiding
+1. Download de Omarchy-ISO.
+2. Zet de ISO op een USB-stick (balenaEtcher of caligula).
+3. BIOS/UEFI: Secure Boot **uit**, TPM 2.0 **aan**.
 
-## 2. BIOS-instellingen
+## 2. Installatie
+1. Start op van de USB-stick.
+2. Kies **full-disk install**.
+3. Selecteer de **SSD**.
+4. Rond de vragen af en herstart.
 
-- Zet **Secure Boot** uit.
-- Laat **TPM 2.0** aan staan.
-
-## 3. Installeren
-
-Start van de USB-stick, kies **full-disk install** en selecteer de SSD.
-De SSD wordt gewist en blijft versleuteld.
-
-## 4. HDD opzoeken
-
-Na de eerste start zoek je de HDD op:
-
+## 3. Schijven controleren
 ```bash
-lsblk -f
+lsblk -o NAME,SIZE,MODEL,ROTA,MOUNTPOINTS
+```
+`ROTA 1` is de HDD. Pas hieronder `/dev/sdb` aan als dat nodig is.
+
+## 4. /home verhuizen naar de HDD
+Druk op `Ctrl+Alt+F3` en log in. Voer de regels één voor één uit
+en stop bij een foutmelding.
+
+### 4.1 Grafische sessie stoppen
+```bash
+sudo systemctl stop sddm
 ```
 
-## 5. HDD voorbereiden
-
-- Staat er al data op in **ext4**, sla formatteren dan over.
-- Is de schijf leeg, maak dan een partitie en formatteer die.
-
-Vervang `sdX1` door de juiste partitie, want dit wist alles erop:
-
+### 4.2 HDD partitioneren en formatteren
+**Dit wist de hele HDD.**
 ```bash
-sudo mkfs.ext4 -L data /dev/sdX1
+sudo wipefs -a /dev/sdb
+sudo parted -s /dev/sdb mklabel gpt mkpart home ext4 1MiB 100%
+sudo mkfs.ext4 -L home /dev/sdb1
 ```
 
-## 6. HDD vast koppelen aan /data
-
+### 4.3 Gegevens kopiëren
 ```bash
-sudo mkdir /data
-echo 'LABEL=data /data ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
-sudo systemctl daemon-reload && sudo mount -a
-sudo chown $USER:$USER /data
+sudo mount /dev/sdb1 /mnt
+sudo rsync -aHAX --exclude=.snapshots /home/ /mnt/
 ```
 
-### Bijzonderheden
+### 4.4 fstab aanpassen
+```bash
+sudo cp /etc/fstab /etc/fstab.bak
+sudo sed -i '/^[^#].*[[:space:]]\/home[[:space:]]/s/^/#/' /etc/fstab
+echo "UUID=$(sudo blkid -s UUID -o value /dev/sdb1) /home ext4 defaults,noatime 0 2" | sudo tee -a /etc/fstab
+sudo umount /mnt
+sudo findmnt --verify
+```
 
-- Gebruik je een bestaande schijf **zonder** het label `data`,
-  zet dan `UUID=…` (uit `lsblk -f`) in `/etc/fstab` in plaats van `LABEL=data`.
-- De `chown` geldt voor een nieuwe, lege schijf.
+### 4.5 Herstarten en controleren
+```bash
+sudo reboot
+```
+Daarna:
+```bash
+findmnt /home
+```
+De bron moet `/dev/sdb1` zijn.
 
-## 7. Schermen instellen
+## 5. Twee schermen
+Zet de positie (links/rechts), resolutie (1920x1080) en
+verversingssnelheid via het monitorpaneel in de bovenbalk.
 
-Zet de schermen links en rechts goed via het **monitorpaneel in de bovenbalk**.
+## Herstel als het systeem niet meer start
+Start van een live-USB. Controleer met `lsblk -f` welke partitie
+de LUKS-partitie is (hier `/dev/sda2`).
+```bash
+sudo cryptsetup open /dev/sda2 root
+sudo mount -o subvol=@ /dev/mapper/root /mnt
+sudo cp /mnt/etc/fstab.bak /mnt/etc/fstab
+sudo umount /mnt
+sudo reboot
+```
 
-## Overzicht
-
-| Schijf | Versleuteld | Gebruik |
-| --- | --- | --- |
-| SSD | Ja (via full-disk install) | Besturingssysteem |
-| HDD | Nee | Data, gekoppeld aan `/data` |
-
-## Als het anders ligt
-
-Heeft de HDD nog geen partitie, of staat er **NTFS** op?
-Plak dan de uitvoer van `lsblk -f`, dan volgen de juiste regels.
+## Aandachtspunten
+- Apps starten trager doordat `/home` op de HDD staat.
+- De oude `/home` blijft als reservekopie op de SSD staan.
+- Snapshots van het systeem zijn geen back-up van `/home`.
