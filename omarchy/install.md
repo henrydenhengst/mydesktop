@@ -60,7 +60,7 @@ sudo mkfs.ext4 -L home /dev/mapper/home
 ### 4.3 Gegevens kopiëren
 ```bash
 sudo mount /dev/mapper/home /mnt
-sudo rsync -aHAX --exclude=.snapshots /home/ /mnt/
+sudo rsync -aHAX --numeric-ids --exclude=.snapshots /home/ /mnt/
 ```
 
 ### 4.4 crypttab en fstab aanpassen
