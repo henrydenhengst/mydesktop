@@ -106,3 +106,90 @@ sudo reboot
 - Apps starten trager doordat `/home` op de HDD staat.
 - De oude `/home` blijft als reservekopie op de SSD staan.
 - Snapshots van het systeem zijn geen back-up van `/home`.
+
+## Aanbevelingen
+
+Onderstaande verbeteringen worden aanbevolen voordat de installatiehandleiding als versie 1.0 wordt gepubliceerd.
+
+1. Schijfidentificatie en veiligheid
+
+- Gebruik "/dev/disk/by-id/" voor betrouwbare identificatie van de HDD.
+- Toon vóór destructieve opdrachten het schijfmodel, serienummer, formaat en UUID.
+- Controleer expliciet dat de geselecteerde HDD niet de systeem-SSD is.
+- Voorkom dat USB-schijven per ongeluk worden geselecteerd.
+- Vraag expliciete bevestiging voordat een schijf wordt gewist.
+
+2. Compatibiliteit met Omarchy
+
+- Maak de procedure onafhankelijk van SDDM of greetd.
+- Gebruik "systemctl stop display-manager" om de actieve displaymanager te stoppen.
+- Vermeld de Omarchy-versie waarop de procedure getest is.
+- Controleer de actuele schijfindeling en Btrfs-subvolumes voordat herstelcommando's worden uitgevoerd.
+
+3. LUKS2 en sleutelbeheer
+
+- Leg expliciet vast dat de HDD met LUKS2 wordt versleuteld.
+- Maak het sleutelbestand aan met "umask 077".
+- Controleer de eigenaar en toegangsrechten van het sleutelbestand.
+- Bewaar het herstelwachtwoord buiten de computer.
+- Controleer of het sleutelbestand daadwerkelijk de HDD kan ontgrendelen voordat de configuratie wordt aangepast.
+
+4. Datamigratie
+
+- Gebruik "rsync -aHAX --numeric-ids" voor het kopiëren van "/home".
+- Behoud de oorspronkelijke gegevens totdat de nieuwe configuratie volledig getest is.
+- Voer na de migratie een tweede rsync-controle uit met "--dry-run".
+- Controleer eigenaarschap, permissies, ACL's en extended attributes.
+- Ga niet verder wanneer de migratie onverwachte verschillen oplevert.
+
+5. Configuratiebestanden
+
+- Maak back-ups van zowel "/etc/fstab" als "/etc/crypttab".
+- Voorkom dubbele of conflicterende configuratieregels.
+- Gebruik UUID's in plaats van veranderlijke apparaatnamen.
+- Controleer de configuratie met "findmnt --verify" en "systemd-analyze verify".
+
+6. Opstartprocedure
+
+- Controleer na de configuratie of systemd de crypttab-instellingen correct heeft verwerkt.
+- Controleer de automatische ontgrendeling van de HDD.
+- Controleer of de HDD daadwerkelijk op "/home" gemount wordt.
+- Controleer de status van "systemd-cryptsetup@home.service".
+- Test de procedure na een volledige herstart.
+
+7. Herstelprocedure
+
+- Herschrijf de herstelprocedure zodat deze niet afhankelijk is van "/dev/sda2".
+- Identificeer de systeemschijf en LUKS-partitie dynamisch.
+- Controleer het Btrfs-bestandssysteem en de beschikbare subvolumes.
+- Maak herstel van zowel "fstab" als "crypttab" mogelijk.
+- Beschrijf hoe de oorspronkelijke "/home" op de SSD toegankelijk blijft wanneer de HDD defect raakt.
+- Voeg een afzonderlijke procedure toe voor het vervangen van een defecte HDD.
+
+8. Foutafhandeling
+
+- Stop de procedure wanneer een noodzakelijke opdracht mislukt.
+- Gebruik duidelijke foutmeldingen.
+- Voer geen automatische herstart uit.
+- Verwijder geen oorspronkelijke gegevens tijdens de installatie.
+- Maak duidelijk hoe de gebruiker veilig kan terugkeren naar de oorspronkelijke configuratie.
+
+9. Testprocedure
+
+Test de volledige installatie op een schone Omarchy-installatie.
+
+Voer minimaal de volgende tests uit:
+
+1. Normale installatie en eerste herstart.
+2. Automatische HDD-ontgrendeling.
+3. Controle van de "/home"-mount.
+4. Herstart zonder aangesloten HDD.
+5. Herstel met het LUKS-herstelwachtwoord.
+6. Herstel van de oorspronkelijke "fstab" en "crypttab".
+7. Controle of gebruikersgegevens behouden blijven.
+
+10. Publicatie
+
+Publiceer versie 1.0 pas nadat de installatie- en herstelprocedure daadwerkelijk zijn getest.
+
+Belangrijk uitgangspunt: de procedure moet niet alleen een succesvolle installatie mogelijk maken, maar ook veilig herstel wanneer de HDD, SSD of automatische ontgrendeling problemen veroorzaakt.
