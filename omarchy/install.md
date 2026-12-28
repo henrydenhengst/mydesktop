@@ -34,7 +34,7 @@ en stop bij een foutmelding.
 ### 4.1 Grafische sessie stoppen
 ```bash
 sudo systemctl stop sddm # of
-sudo systemctl stop display-manager# en
+sudo systemctl stop display-manager # en
 systemctl status display-manager
 ```
 
