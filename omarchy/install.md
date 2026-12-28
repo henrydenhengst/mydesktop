@@ -1,8 +1,9 @@
-# Omarchy installeren: systeem op SSD, /home op HDD
+# Omarchy installeren: SSD en HDD (/home) versleuteld
 
 ## Uitgangspunten
 - SSD: systeem, versleuteld (LUKS)
-- HDD: `/home`, ext4, **niet versleuteld**
+- HDD: `/home`, ext4, versleuteld (LUKS)
+- De HDD ontgrendelt automatisch met een sleutelbestand op de SSD
 - Voorbeelden: SSD = `/dev/sda`, HDD = `/dev/sdb` (altijd controleren)
 - Een NVMe-schijf heet `/dev/nvme0n1`
 
@@ -26,6 +27,7 @@ lsblk -o NAME,SIZE,MODEL,ROTA,MOUNTPOINTS
 `ROTA 1` is de HDD. Pas hieronder `/dev/sdb` aan als dat nodig is.
 
 ## 4. /home verhuizen naar de HDD
+Voer dit **alleen uit als /home nog op de SSD staat**.
 Druk op `Ctrl+Alt+F3` en log in. Voer de regels één voor één uit
 en stop bij een foutmelding.
 
@@ -34,25 +36,39 @@ en stop bij een foutmelding.
 sudo systemctl stop sddm
 ```
 
-### 4.2 HDD partitioneren en formatteren
+### 4.2 HDD versleutelen en formatteren
 **Dit wist de hele HDD.**
 ```bash
 sudo wipefs -a /dev/sdb
-sudo parted -s /dev/sdb mklabel gpt mkpart home ext4 1MiB 100%
-sudo mkfs.ext4 -L home /dev/sdb1
+sudo parted -s /dev/sdb mklabel gpt mkpart home 1MiB 100%
+
+# kies een sterk herstelwachtwoord en bewaar het goed
+sudo cryptsetup luksFormat /dev/sdb1
+
+# sleutelbestand voor automatisch ontgrendelen
+sudo mkdir -p /etc/cryptsetup-keys.d
+sudo dd if=/dev/urandom of=/etc/cryptsetup-keys.d/home.key bs=64 count=1
+sudo chmod 600 /etc/cryptsetup-keys.d/home.key
+sudo cryptsetup luksAddKey /dev/sdb1 /etc/cryptsetup-keys.d/home.key
+
+sudo cryptsetup open /dev/sdb1 home --key-file /etc/cryptsetup-keys.d/home.key
+sudo mkfs.ext4 -L home /dev/mapper/home
 ```
 
 ### 4.3 Gegevens kopiëren
 ```bash
-sudo mount /dev/sdb1 /mnt
+sudo mount /dev/mapper/home /mnt
 sudo rsync -aHAX --exclude=.snapshots /home/ /mnt/
 ```
 
-### 4.4 fstab aanpassen
+### 4.4 crypttab en fstab aanpassen
 ```bash
+echo "home UUID=$(sudo cryptsetup luksUUID /dev/sdb1) /etc/cryptsetup-keys.d/home.key luks" | sudo tee -a /etc/crypttab
+
 sudo cp /etc/fstab /etc/fstab.bak
 sudo sed -i '/^[^#].*[[:space:]]\/home[[:space:]]/s/^/#/' /etc/fstab
-echo "UUID=$(sudo blkid -s UUID -o value /dev/sdb1) /home ext4 defaults,noatime 0 2" | sudo tee -a /etc/fstab
+echo "/dev/mapper/home /home ext4 defaults,noatime 0 2" | sudo tee -a /etc/fstab
+
 sudo umount /mnt
 sudo findmnt --verify
 ```
@@ -65,7 +81,7 @@ Daarna:
 ```bash
 findmnt /home
 ```
-De bron moet `/dev/sdb1` zijn.
+De bron moet `/dev/mapper/home` zijn.
 
 ## 5. Twee schermen
 Zet de positie (links/rechts), resolutie (1920x1080) en
@@ -73,7 +89,7 @@ verversingssnelheid via het monitorpaneel in de bovenbalk.
 
 ## Herstel als het systeem niet meer start
 Start van een live-USB. Controleer met `lsblk -f` welke partitie
-de LUKS-partitie is (hier `/dev/sda2`).
+de LUKS-partitie van de SSD is (hier `/dev/sda2`).
 ```bash
 sudo cryptsetup open /dev/sda2 root
 sudo mount -o subvol=@ /dev/mapper/root /mnt
@@ -83,6 +99,8 @@ sudo reboot
 ```
 
 ## Aandachtspunten
+- Bewaar het herstelwachtwoord van de HDD buiten deze pc. Zonder
+  sleutelbestand (bijv. bij een kapotte SSD) heb je het nodig.
 - Apps starten trager doordat `/home` op de HDD staat.
 - De oude `/home` blijft als reservekopie op de SSD staan.
 - Snapshots van het systeem zijn geen back-up van `/home`.
