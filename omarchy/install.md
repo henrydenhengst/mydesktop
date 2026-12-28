@@ -1,22 +1,27 @@
 # Omarchy installeren: SSD en HDD (/home) versleuteld
 
+## Project Status
+
+![Project Status](https://img.shields.io/badge/Status-In%20Development-orange)
+![Version](https://img.shields.io/badge/Version-1.0.0-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Maintenance](https://img.shields.io/badge/Maintained-Yes-brightgreen)
+
 ## Platform & Technology
 
-[![Linux](https://img.shields.io/badge/OS-Linux-FCC624?logo=linux&logoColor=black)](https://www.linux.org/)
-[![Omarchy](https://img.shields.io/badge/Desktop-Omarchy-1793D1?logo=archlinux&logoColor=white)](https://omarchy.org/)
-[![Arch Linux](https://img.shields.io/badge/Base-Arch%20Linux-1793D1?logo=archlinux&logoColor=white)](https://archlinux.org/)
-[![Btrfs](https://img.shields.io/badge/Filesystem-Btrfs-3584E4)](https://btrfs.readthedocs.io/)
-[![LUKS2](https://img.shields.io/badge/Encryption-LUKS2-4B8BBE)](https://gitlab.com/cryptsetup/cryptsetup)
-[![ext4](https://img.shields.io/badge/Data-ext4-6C8EBF)](https://www.kernel.org/)
-[![Bash](https://img.shields.io/badge/Shell-Bash-4EAA25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
-[![systemd](https://img.shields.io/badge/Init-systemd-333333?logo=systemd&logoColor=white)](https://systemd.io/)
+![Linux](https://img.shields.io/badge/OS-Linux-FCC624?logo=linux&logoColor=black)
+![Omarchy](https://img.shields.io/badge/Omarchy-4.5%2B-1793D1?logo=archlinux&logoColor=white)
+![Arch Linux](https://img.shields.io/badge/Arch%20Linux-Rolling-1793D1?logo=archlinux&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-5.2%2B-4EAA25?logo=gnubash&logoColor=white)
+![systemd](https://img.shields.io/badge/systemd-Supported-333333?logo=systemd&logoColor=white)
 
-## Storage Layout
+## Storage & Encryption
 
 ![SSD](https://img.shields.io/badge/System-SSD-2B7BBB)
 ![HDD](https://img.shields.io/badge/Home-HDD-3E8E41)
 ![LUKS2](https://img.shields.io/badge/Encryption-LUKS2-6A5ACD)
-![Automatic Unlock](https://img.shields.io/badge/Unlock-Automatic-success)
+![Btrfs](https://img.shields.io/badge/Filesystem-Btrfs-3584E4)
+![ext4](https://img.shields.io/badge/Data-ext4-6C8EBF)
 
 ## Uitgangspunten
 - SSD: systeem, versleuteld (LUKS)
