@@ -1,5 +1,23 @@
 # Omarchy installeren: SSD en HDD (/home) versleuteld
 
+Platform & Technology
+
+""Linux" (https://img.shields.io/badge/OS-Linux-FCC624?logo=linux&logoColor=black)" (https://www.linux.org/)
+""Omarchy" (https://img.shields.io/badge/Desktop-Omarchy-1793D1?logo=archlinux&logoColor=white)" (https://omarchy.org/)
+""Arch Linux" (https://img.shields.io/badge/Base-Arch%20Linux-1793D1?logo=archlinux&logoColor=white)" (https://archlinux.org/)
+""Btrfs" (https://img.shields.io/badge/Filesystem-Btrfs-3584E4)" (https://btrfs.readthedocs.io/)
+""LUKS2" (https://img.shields.io/badge/Encryption-LUKS2-4B8BBE)" (https://gitlab.com/cryptsetup/cryptsetup)
+""ext4" (https://img.shields.io/badge/Data-ext4-6C8EBF)" (https://www.kernel.org/)
+""Bash" (https://img.shields.io/badge/Shell-Bash-4EAA25?logo=gnubash&logoColor=white)" (https://www.gnu.org/software/bash/)
+""systemd" (https://img.shields.io/badge/Init-systemd-333333?logo=systemd&logoColor=white)" (https://systemd.io/)
+
+Storage Layout
+
+"SSD" (https://img.shields.io/badge/System-SSD-2B7BBB)
+"HDD" (https://img.shields.io/badge/Home-HDD-3E8E41)
+"LUKS" (https://img.shields.io/badge/Encryption-Full%20Disk-6A5ACD)
+"Automatic Unlock" (https://img.shields.io/badge/Unlock-Automatic-success)
+
 ## Uitgangspunten
 - SSD: systeem, versleuteld (LUKS)
 - HDD: `/home`, ext4, versleuteld (LUKS)
